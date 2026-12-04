@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
+import gsap from "gsap";
 import { ArrowRight, PawPrint } from "lucide-react";
 import type { LocaleKey, LodgeDictionary, RoomCard } from "@/data/jedinstvoTypes";
 
@@ -65,8 +66,40 @@ export function BookingTabFields({
   nights,
   totalStayRsd,
 }: BookingTabFieldsProps) {
+  const priceSpanRef = useRef<HTMLSpanElement | null>(null);
+  const prevPriceRef = useRef<number>(totalStayRsd);
+
+  // Smoothly roll the RSD stay total whenever room type or nights change
+  useEffect(() => {
+    const el = priceSpanRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.textContent = `${totalStayRsd.toLocaleString("sr-RS")} RSD`;
+      prevPriceRef.current = totalStayRsd;
+      return;
+    }
+
+    const proxy = { val: prevPriceRef.current };
+    prevPriceRef.current = totalStayRsd;
+    const tween = gsap.to(proxy, {
+      val: totalStayRsd,
+      duration: 0.34,
+      ease: "power2.out",
+      onUpdate: () => {
+        el.textContent = `${Math.round(proxy.val).toLocaleString("sr-RS")} RSD`;
+      },
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [totalStayRsd]);
+
   return (
-    <div className="md:col-span-5 flex flex-col justify-between space-y-3.5">
+    <div
+      key={activeTab}
+      className="panel-morph-enter md:col-span-5 flex flex-col justify-between space-y-3.5"
+    >
       {activeTab === "stay" && (
         <>
           <div>
@@ -121,7 +154,7 @@ export function BookingTabFields({
                   key={z.id}
                   type="button"
                   onClick={() => onDiningZoneChange(z.id)}
-                  className={`rounded-lg py-1.5 px-2 border cursor-pointer ${
+                  className={`rounded-lg py-1.5 px-2 border transition-colors cursor-pointer ${
                     diningZone === z.id
                       ? "bg-[#6e1919] text-[#faf3e8] border-[#6e1919]"
                       : "bg-[#faf3e8] text-[#4a3128] border-[#cfb89d]"
@@ -277,8 +310,10 @@ export function BookingTabFields({
 
       {activeTab === "stay" && (
         <div className="rounded-xl bg-[#f3e7d5] px-3.5 py-2 flex items-center justify-between text-[13px] font-bold text-[#5e1515] tabular-nums">
-          <span>{nights}x · 0%</span>
-          <span>{totalStayRsd.toLocaleString("sr-RS")} RSD</span>
+          <span>{nights}x · 0% провизије</span>
+          <span ref={priceSpanRef}>
+            {totalStayRsd.toLocaleString("sr-RS")} RSD
+          </span>
         </div>
       )}
 

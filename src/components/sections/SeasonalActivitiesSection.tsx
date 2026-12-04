@@ -1,7 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import type { LodgeDictionary, SeasonBlock } from "@/data/jedinstvoTypes";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface SeasonalActivitiesSectionProps {
   dict: LodgeDictionary;
@@ -10,11 +15,54 @@ interface SeasonalActivitiesSectionProps {
 export function SeasonalActivitiesSection({
   dict,
 }: SeasonalActivitiesSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [activeSeason, setActiveSeason] =
     useState<SeasonBlock["id"]>("summer");
 
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      gsap.fromTo(
+        "[data-season-card]",
+        { y: 32, autoAlpha: 0 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.78,
+          stagger: 0.08,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 82%",
+            once: true,
+          },
+        }
+      );
+    },
+    { scope: sectionRef }
+  );
+
+  const handleSelectSeason = (id: SeasonBlock["id"], el: HTMLElement) => {
+    setActiveSeason(id);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bullets = el.querySelectorAll("[data-season-bullet]");
+    gsap.fromTo(
+      bullets,
+      { x: -8, autoAlpha: 0.45 },
+      {
+        x: 0,
+        autoAlpha: 1,
+        duration: 0.32,
+        stagger: 0.045,
+        ease: "power3.out",
+        overwrite: "auto",
+      }
+    );
+  };
+
   return (
-    <section id="aktivnosti" className="scroll-mt-24">
+    <section id="aktivnosti" ref={sectionRef} className="scroll-mt-24">
       <div className="flex flex-col items-center text-center max-w-[680px] mx-auto">
         <span className="h-[2.5px] w-12 rounded-full bg-[#6e1919]" />
         <h2 className="font-editorial mt-3.5 text-[32px] sm:text-[38px] font-bold text-[#5e1515]">
@@ -32,12 +80,17 @@ export function SeasonalActivitiesSection({
             <button
               key={s.id}
               type="button"
-              onClick={() => setActiveSeason(s.id)}
+              data-season-card
+              onClick={(e) => handleSelectSeason(s.id, e.currentTarget)}
               aria-pressed={isSelected}
-              className={`text-left rounded-[22px] p-5 transition-transform duration-200 cursor-pointer border active:scale-[0.98] ${
+              style={{
+                transition:
+                  "transform 260ms var(--ease-out-ui), background-color 220ms ease, border-color 220ms ease, box-shadow 260ms var(--ease-out-ui)",
+              }}
+              className={`text-left rounded-[22px] p-5 cursor-pointer border ${
                 isSelected
-                  ? "bg-[#6e1919] text-[#faf3e8] border-[#4e1010] shadow-[0_18px_38px_-16px_rgba(110,25,25,0.45)] -translate-y-1"
-                  : "bg-[#f8f0e4] text-[#2b1814] border-[#e2d1bc] hover:border-[#b89778]"
+                  ? "bg-[#6e1919] text-[#faf3e8] border-[#4e1010] shadow-[0_22px_44px_-16px_rgba(110,25,25,0.48)] -translate-y-1.5"
+                  : "bg-[#f8f0e4] text-[#2b1814] border-[#e2d1bc] hover:border-[#b89778] hover:-translate-y-0.5"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -58,6 +111,7 @@ export function SeasonalActivitiesSection({
                 {s.items.map((item, idx) => (
                   <li
                     key={idx}
+                    data-season-bullet
                     className={`flex items-start gap-2 text-[13.5px] leading-[1.5] ${
                       isSelected ? "text-[#faf3e8]/92" : "text-[#4a342c]"
                     }`}

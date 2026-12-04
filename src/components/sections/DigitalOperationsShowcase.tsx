@@ -65,11 +65,20 @@ export function DigitalOperationsShowcase({
             </h2>
           </div>
 
+          {/* Sliding GPU Pill Tab Bar */}
           <div
             role="tablist"
             aria-label="Приказ модула система"
-            className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 rounded-2xl bg-[#180e0c] border border-[#4d322c] p-1.5 shrink-0"
+            className="relative grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-0 rounded-2xl bg-[#180e0c] border border-[#4d322c] p-1.5 shrink-0"
           >
+            <span
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${panel * 100}%, 0, 0)`,
+                transition: "transform 250ms var(--ease-out-ui)",
+              }}
+              className="hidden sm:block pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-xl bg-[#f0b25b] shadow-sm"
+            />
             {[
               {
                 idx: 0 as const,
@@ -111,9 +120,9 @@ export function DigitalOperationsShowcase({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setPanel(tab.idx)}
-                  className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold transition-colors cursor-pointer ${
+                  className={`relative z-10 flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#f0b25b] text-[#2b1814]"
+                      ? "bg-[#f0b25b] sm:bg-transparent text-[#2b1814]"
                       : "text-[#e5d5c3] hover:text-[#faf3e8]"
                   }`}
                 >
@@ -126,7 +135,7 @@ export function DigitalOperationsShowcase({
         </div>
 
         {panel === 0 && (
-          <div className="mt-8 space-y-5">
+          <div key="panel-0" className="panel-morph-enter mt-8 space-y-5">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
               {[
                 { label: "Заузетост кревета", val: "24 / 30", sub: "Booking + Airbnb + Сајт" },
@@ -213,7 +222,10 @@ export function DigitalOperationsShowcase({
         )}
 
         {panel === 1 && (
-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div
+            key="panel-1"
+            className="panel-morph-enter mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+          >
             <div className="lg:col-span-5 space-y-2.5">
               {AUTO_COMMUNICATION_STEPS.map((st, i) => {
                 const selected = stepIdx === i;
@@ -238,7 +250,10 @@ export function DigitalOperationsShowcase({
               })}
             </div>
 
-            <div className="lg:col-span-7 rounded-2xl bg-[#faf3e8] text-[#2b1814] p-6 sm:p-8 border border-[#dfc9ae] flex flex-col justify-between">
+            <div
+              key={stepIdx}
+              className="panel-morph-enter lg:col-span-7 rounded-2xl bg-[#faf3e8] text-[#2b1814] p-6 sm:p-8 border border-[#dfc9ae] flex flex-col justify-between"
+            >
               <div>
                 <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.1em] text-[#6e1919]">
                   <BellRing className="h-4 w-4" aria-hidden="true" />
@@ -263,7 +278,10 @@ export function DigitalOperationsShowcase({
         )}
 
         {panel === 2 && (
-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div
+            key="panel-2"
+            className="panel-morph-enter mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6"
+          >
             <div className="lg:col-span-5 space-y-2.5">
               {AI_CONCIERGE_QA.map((item, idx) => {
                 const selected = qaIdx === idx;
@@ -284,7 +302,10 @@ export function DigitalOperationsShowcase({
               })}
             </div>
 
-            <div className="lg:col-span-7 rounded-2xl bg-[#faf3e8] text-[#2b1814] p-6 sm:p-8 border border-[#dfc9ae] flex flex-col justify-between">
+            <div
+              key={qaIdx}
+              className="panel-morph-enter lg:col-span-7 rounded-2xl bg-[#faf3e8] text-[#2b1814] p-6 sm:p-8 border border-[#dfc9ae] flex flex-col justify-between"
+            >
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full bg-[#e4e8dc] px-3 py-1 text-[12px] font-bold text-[#213d30]">
                   <Bot className="h-4 w-4" aria-hidden="true" />

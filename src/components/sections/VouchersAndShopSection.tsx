@@ -1,9 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { Check, Gift, ShoppingBag } from "lucide-react";
 import type { LocaleKey } from "@/data/jedinstvoTypes";
 import { JedinstvoLogo } from "@/components/brand/JedinstvoLogo";
+
+gsap.registerPlugin(useGSAP);
 
 const SHOP_ITEMS = [
   {
@@ -41,9 +45,80 @@ const SHOP_ITEMS = [
 ];
 
 export function VouchersAndShopSection({ locale }: { locale: LocaleKey }) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const voucherCardRef = useRef<HTMLDivElement | null>(null);
   const [recipient, setRecipient] = useState<string>("");
   const [voucherType, setVoucherType] = useState<"stay" | "dinner">("stay");
   const [voucherSaved, setVoucherSaved] = useState<boolean>(false);
+
+  useGSAP(
+    () => {
+      const card = voucherCardRef.current;
+      if (
+        !card ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+      ) {
+        return;
+      }
+
+      const rxTo = gsap.quickTo(card, "rotationX", {
+        duration: 0.38,
+        ease: "power3.out",
+      });
+      const ryTo = gsap.quickTo(card, "rotationY", {
+        duration: 0.38,
+        ease: "power3.out",
+      });
+
+      const onMove = (e: PointerEvent) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        rxTo((0.5 - py) * 12);
+        ryTo((px - 0.5) * 14);
+        card.style.setProperty("--glare-x", `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty("--glare-y", `${(py * 100).toFixed(1)}%`);
+        card.style.setProperty("--glare-alpha", "1");
+      };
+
+      const onLeave = () => {
+        rxTo(0);
+        ryTo(0);
+        card.style.setProperty("--glare-alpha", "0");
+      };
+
+      card.addEventListener("pointermove", onMove);
+      card.addEventListener("pointerleave", onLeave);
+      return () => {
+        card.removeEventListener("pointermove", onMove);
+        card.removeEventListener("pointerleave", onLeave);
+      };
+    },
+    { scope: sectionRef }
+  );
+
+  const switchVoucherTier = (tier: "stay" | "dinner") => {
+    if (tier === voucherType) return;
+    setVoucherType(tier);
+    setVoucherSaved(false);
+    if (
+      voucherCardRef.current &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      gsap.fromTo(
+        voucherCardRef.current,
+        { rotateX: -10, scale: 0.97 },
+        {
+          rotateX: 0,
+          scale: 1,
+          duration: 0.38,
+          ease: "power3.out",
+          overwrite: "auto",
+        }
+      );
+    }
+  };
 
   const voucherPrice = voucherType === "stay" ? "9.900 РСД" : "4.900 РСД";
   const voucherDesc =
@@ -62,6 +137,7 @@ export function VouchersAndShopSection({ locale }: { locale: LocaleKey }) {
   return (
     <section
       id="poklon-vauceri"
+      ref={sectionRef}
       className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 pt-16 scroll-mt-24"
     >
       <div className="rounded-[28px] bg-[#f3e7d5] border border-[#dfc9ae] p-6 sm:p-10">
@@ -93,9 +169,20 @@ export function VouchersAndShopSection({ locale }: { locale: LocaleKey }) {
         </div>
 
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center rounded-[24px] bg-[#6e1919] text-[#faf3e8] p-6 sm:p-7 shadow-[0_20px_44px_-18px_rgba(110,25,25,0.45)]">
-            <div className="sm:col-span-7 rounded-2xl bg-[#faf3e8] text-[#2b1814] p-5 border-2 border-[#f0b25b] shadow-md">
-              <div className="flex items-center justify-between">
+          <div
+            style={{ perspective: "950px" }}
+            className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center rounded-[24px] bg-[#6e1919] text-[#faf3e8] p-6 sm:p-7 shadow-[0_20px_44px_-18px_rgba(110,25,25,0.45)]"
+          >
+            {/* 3D Embossed Physical Gift Voucher */}
+            <div
+              ref={voucherCardRef}
+              className="tilt-glare-card relative overflow-hidden sm:col-span-7 rounded-2xl bg-[#faf3e8] text-[#2b1814] p-5 border-2 border-[#f0b25b] shadow-[0_18px_36px_-12px_rgba(20,8,6,0.5)] will-change-transform"
+            >
+              <div
+                aria-hidden="true"
+                className="tilt-glare-layer pointer-events-none absolute inset-0 z-20"
+              />
+              <div className="relative z-10 flex items-center justify-between">
                 <JedinstvoLogo
                   topLabel="ПЛАНИНАРСКИ ДОМ"
                   mainLabel="ЈЕДИНСТВО"
@@ -104,7 +191,7 @@ export function VouchersAndShopSection({ locale }: { locale: LocaleKey }) {
                 <Gift className="h-5 w-5 text-[#6e1919]" aria-hidden="true" />
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[#e2d1bc]">
+              <div className="relative z-10 mt-5 pt-4 border-t border-[#e2d1bc]">
                 <span className="text-[11px] font-extrabold tracking-[0.16em] uppercase text-[#6e1919]">
                   ПОКЛОН ВАУЧЕР
                 </span>
@@ -132,11 +219,8 @@ export function VouchersAndShopSection({ locale }: { locale: LocaleKey }) {
               <div className="flex gap-1.5">
                 <button
                   type="button"
-                  onClick={() => {
-                    setVoucherType("stay");
-                    setVoucherSaved(false);
-                  }}
-                  className={`flex-1 rounded-xl py-2 px-2.5 text-[12px] font-bold cursor-pointer ${
+                  onClick={() => switchVoucherTier("stay")}
+                  className={`flex-1 rounded-xl py-2 px-2.5 text-[12px] font-bold transition-colors cursor-pointer ${
                     voucherType === "stay"
                       ? "bg-[#f0b25b] text-[#2b1814]"
                       : "bg-[#faf3e8]/12 text-[#faf3e8]"
@@ -146,11 +230,8 @@ export function VouchersAndShopSection({ locale }: { locale: LocaleKey }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setVoucherType("dinner");
-                    setVoucherSaved(false);
-                  }}
-                  className={`flex-1 rounded-xl py-2 px-2.5 text-[12px] font-bold cursor-pointer ${
+                  onClick={() => switchVoucherTier("dinner")}
+                  className={`flex-1 rounded-xl py-2 px-2.5 text-[12px] font-bold transition-colors cursor-pointer ${
                     voucherType === "dinner"
                       ? "bg-[#f0b25b] text-[#2b1814]"
                       : "bg-[#faf3e8]/12 text-[#faf3e8]"
@@ -204,7 +285,7 @@ export function VouchersAndShopSection({ locale }: { locale: LocaleKey }) {
               return (
                 <div
                   key={item.nameSr}
-                  className="card-photo-zoom specular-frame rounded-2xl bg-[#faf3e8] border border-[#e2d1bc] overflow-hidden flex flex-col justify-between"
+                  className="lodge-card-interactive card-photo-zoom specular-frame relative rounded-2xl bg-[#faf3e8] border border-[#e2d1bc] overflow-hidden flex flex-col justify-between"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#eadbc8] photo-frame">
                     <img

@@ -1,4 +1,9 @@
-import React, { useState } from "react";
+"use client";
+
+import React, { useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { CheckCircle2 } from "lucide-react";
 import type { LodgeDictionary } from "@/data/jedinstvoTypes";
 import {
@@ -9,11 +14,43 @@ import {
 } from "@/data/jedinstvoContent";
 import { JedinstvoLogo } from "@/components/brand/JedinstvoLogo";
 
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
 export function LodgeFooter({ dict }: { dict: LodgeDictionary }) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const footerInnerRef = useRef<HTMLDivElement | null>(null);
   const [newsletterDone, setNewsletterDone] = useState(false);
 
+  useGSAP(
+    () => {
+      if (
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        !footerInnerRef.current
+      ) {
+        return;
+      }
+
+      gsap.fromTo(
+        footerInnerRef.current,
+        { yPercent: -14, autoAlpha: 0.78 },
+        {
+          yPercent: 0,
+          autoAlpha: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: footerInnerRef.current,
+            start: "top bottom",
+            end: "top 62%",
+            scrub: 0.9,
+          },
+        }
+      );
+    },
+    { scope: wrapRef }
+  );
+
   return (
-    <div className="pt-10">
+    <div ref={wrapRef} className="pt-10">
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <div className="rounded-[24px] bg-[#f3e7d5] border border-[#dfc9ae] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
@@ -26,8 +63,8 @@ export function LodgeFooter({ dict }: { dict: LodgeDictionary }) {
           </div>
 
           {newsletterDone ? (
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#e4e8dc] px-4 py-2.5 text-[14px] font-bold text-[#213d30]">
-              <CheckCircle2 className="h-4 w-4" /> OK
+            <span className="panel-morph-enter inline-flex items-center gap-2 rounded-full bg-[#e4e8dc] px-4 py-2.5 text-[14px] font-bold text-[#213d30]">
+              <CheckCircle2 className="h-4 w-4" /> Пријављено!
             </span>
           ) : (
             <form
@@ -54,40 +91,42 @@ export function LodgeFooter({ dict }: { dict: LodgeDictionary }) {
         </div>
       </div>
 
-      <footer className="bg-[#521212] text-[#faf3e8] mt-14">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <JedinstvoLogo
-            topLabel={dict.brandTop}
-            mainLabel={dict.brandMain}
-            subLabel={dict.brandSub}
-            light
-          />
+      <footer className="overflow-hidden bg-[#521212] text-[#faf3e8] mt-14">
+        <div ref={footerInnerRef} className="will-change-transform">
+          <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <JedinstvoLogo
+              topLabel={dict.brandTop}
+              mainLabel={dict.brandMain}
+              subLabel={dict.brandSub}
+              light
+            />
 
-          <div className="flex flex-wrap items-center gap-6 text-[14px] text-[#f3e7d5]">
-            <a
-              href={JEDINSTVO_PHONE_HREF}
-              className="hover:text-[#f0b25b] tabular-nums"
-            >
-              {JEDINSTVO_PHONE}
-            </a>
-            <a
-              href={`mailto:${JEDINSTVO_EMAIL}`}
-              className="hover:text-[#f0b25b]"
-            >
-              {JEDINSTVO_EMAIL}
-            </a>
-            <a
-              href={JEDINSTVO_INSTAGRAM}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[#f0b25b] font-semibold"
-            >
-              Instagram · @jedinstvo_pd ↗
-            </a>
+            <div className="flex flex-wrap items-center gap-6 text-[14px] text-[#f3e7d5]">
+              <a
+                href={JEDINSTVO_PHONE_HREF}
+                className="hover:text-[#f0b25b] transition-colors tabular-nums"
+              >
+                {JEDINSTVO_PHONE}
+              </a>
+              <a
+                href={`mailto:${JEDINSTVO_EMAIL}`}
+                className="hover:text-[#f0b25b] transition-colors"
+              >
+                {JEDINSTVO_EMAIL}
+              </a>
+              <a
+                href={JEDINSTVO_INSTAGRAM}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[#f0b25b] transition-colors font-semibold"
+              >
+                Instagram · @jedinstvo_pd ↗
+              </a>
+            </div>
           </div>
-        </div>
-        <div className="border-t border-[#faf3e8]/12 py-4 text-center text-[12.5px] text-[#f3e7d5]/75 px-4">
-          {dict.bookingSection.footerRights}
+          <div className="border-t border-[#faf3e8]/12 py-4 text-center text-[12.5px] text-[#f3e7d5]/75 px-4">
+            {dict.bookingSection.footerRights}
+          </div>
         </div>
       </footer>
     </div>
