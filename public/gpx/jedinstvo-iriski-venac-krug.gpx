@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Planinarski dom Jedinstvo - Fruska gora" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Kružna staza: PD Jedinstvo – Iriški venac – Spomenik Sloboda – Vidikovac</name>
+    <desc>Lagana šumska kružna staza Nacionalnog parka Fruška gora sa polaskom ispred Planinarskog doma Jedinstvo (Zaselak Juliska 3).</desc>
+  </metadata>
+  <trk>
+    <name>PD Jedinstvo – Iriški venac krug (6.4 km)</name>
+    <trkseg>
+      <trkpt lat="45.1518" lon="19.8304"><ele>442</ele><name>Planinarski dom Jedinstvo</name></trkpt>
+      <trkpt lat="45.1549" lon="19.8282"><ele>451</ele><name>Raskrsnica Iriški venac</name></trkpt>
+      <trkpt lat="45.1574" lon="19.8358"><ele>482</ele><name>Spomenik Sloboda</name></trkpt>
+      <trkpt lat="45.1602" lon="19.8421"><ele>495</ele><name>Vidikovac prema Novom Sadu</name></trkpt>
+      <trkpt lat="45.1558" lon="19.8465"><ele>474</ele><name>Greben Fruške gore</name></trkpt>
+      <trkpt lat="45.1518" lon="19.8304"><ele>442</ele><name>Povratak u PD Jedinstvo</name></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
