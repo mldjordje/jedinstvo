@@ -122,6 +122,12 @@ export function LodgeFooter({ dict }: { dict: LodgeDictionary }) {
               >
                 Instagram · @jedinstvo_pd ↗
               </a>
+              <a
+                href="/admin"
+                className="rounded-full border border-[#f0b25b]/45 bg-[#f0b25b]/14 px-3.5 py-1 text-[12.5px] font-bold text-[#f0b25b] hover:bg-[#f0b25b] hover:text-[#2b1814] transition-colors"
+              >
+                Админ панел демо ↗
+              </a>
             </div>
           </div>
           <div className="border-t border-[#faf3e8]/12 py-4 text-center text-[12.5px] text-[#f3e7d5]/75 px-4">
